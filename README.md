@@ -8,7 +8,7 @@ with no installation. Nothing you type is saved or sent anywhere.
 
 It is decision support for healthcare professionals, not a substitute for the guidelines, product labels or clinical judgement.
 
-**Open it:** https://sirmarkthemighty-ctrl.github.io/HIV_Guide/
+**Open it:** https://warodom-md.github.io/#/id/hiv-guide
 
 ## What it contains
 
