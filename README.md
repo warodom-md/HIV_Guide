@@ -27,7 +27,11 @@ Tap the version badge next to the title for the changelog. Anything the sources 
 
 ## Source
 
-`hiv-guide.html` is a single hand-edited page (React, Babel and Tailwind loaded from pinned CDN versions). The audit scripts in
+Edit `hiv-guide.src.html`, then run `npm install` (once) and `npm run build`. That writes `hiv-guide.html`, the published page, with
+React and the Tailwind styles inside it, so it loads no outside scripts (only the web fonts, which have fallbacks). Do not edit
+`hiv-guide.html` by hand: the next build replaces it.
+
+The audit scripts in
 `.claude/` walk every screen in both languages at the current window width: serve the folder
 (`node .claude/serve-static.js 8765`), open `http://localhost:8765/hiv-guide.html`, load `/.claude/ui-audit.js` and
 `/.claude/ui-audit-hiv.js` in the page, and run `__hivAudit()`.
