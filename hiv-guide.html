@@ -359,6 +359,75 @@
 })();
 </script>
 <!-- </bedside-support> -->
+<!-- <bedside-version> -->
+<script id="bedside-version" data-from="button:has(>span.bg-emerald-500)" data-after="#root">
+// Moves the version number of an app from its header to the bottom of the page, as on the MED Library home page.
+// The new pill taps the app's own (now hidden) version button, so each app keeps its own update log.
+// Each app carries its own copy (put in by version-install.js), so it still works offline as one file.
+// The settings are on the script tag:
+//   data-from: the version number in the header; data-log: the button that opens the log, if that one does not
+//   data-in: the part of the page it goes at the end of; or data-after: the part it goes right after (for React apps)
+//   data-show: the place of the log in the box that opens, for an app that keeps its log at the end of another box
+//   data-pad: extra room below, up to 1023 px wide, for apps with a bar at the bottom of the screen
+//   data-also: anything else to hide, such as a second version number
+(function () {
+  'use strict';
+  var me = document.currentScript, set = me.dataset, root = document.documentElement;
+  if (window.bedsideVersion || !window.MutationObserver) return;
+  window.bedsideVersion = 1;
+  var line = document.createElement('p'), pill = document.createElement('button'), css = document.createElement('style');
+  line.id = 'bv-line'; pill.type = 'button'; pill.id = 'bv-pill';
+  pill.setAttribute('aria-haspopup', 'dialog');
+  line.appendChild(pill);
+  css.textContent =
+    [set.from, set.also].filter(Boolean).join(',') + '{display:none!important}' +
+    '#bv-line{box-sizing:border-box;grid-column:1/-1;flex:none;width:auto;max-width:none;margin:0;padding:18px 12px calc(18px + env(safe-area-inset-bottom));text-align:center}' +
+    '#bv-pill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:auto;height:auto;min-height:36px;margin:0;padding:0 13px;border:1px solid #e2e8f0;border-radius:99px;' +
+    'background:#fff;box-shadow:0 1px 2px #0f172a0d;color:#64748b;font-family:inherit;font-size:12px;font-weight:700;line-height:1.2;letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer}' +
+    '#bv-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:#10b981}' +
+    '#bv-pill::after{content:"";position:absolute;inset:-5px}' + // a larger area to tap
+    '#bv-pill:hover{background:#f8fafc}' +
+    '#bv-pill:focus-visible{outline:2px solid #6366f1;outline-offset:2px}' +
+    '.bv-dark #bv-pill{border-color:#263449;background:#151f32;color:#94a3b8}.bv-dark #bv-pill:hover{background:#1b2740}' +
+    (set.pad ? '@media (max-width:1023px){#bv-line{margin-bottom:' + set.pad + '}}' : '') +
+    '@media print{#bv-line{display:none!important}}';
+  document.head.appendChild(css); // at once, so the header does not show it first
+
+  function dark() { // from the page itself, because the apps mark dark mode in different ways
+    var c = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [];
+    return c.length > 2 && c[3] !== '0' && +c[0] + +c[1] + +c[2] < 300;
+  }
+  function find(q) { return q && document.querySelector(q); }
+  function put(name, v) { if (pill.getAttribute(name) !== v) pill.setAttribute(name, v); }
+  // Changes the page only when something differs, because it runs again after every change of the page
+  function place() {
+    var from = find(set.from), box = find(set.in), after = find(set.after), v = from && from.textContent.match(/\d+(\.\d+)+/);
+    if (line.hidden !== !v) line.hidden = !v;
+    if (!v) return;
+    if (pill.textContent !== 'v' + v[0]) pill.textContent = 'v' + v[0];
+    put('title', /[ก-๙]/.test(from.title) || /^th/.test(root.lang) ? 'ประวัติการอัปเดต' : 'Update log');
+    if (box && box.lastElementChild !== line) box.appendChild(line);
+    else if (after && after.nextElementSibling !== line) after.after(line);
+    var d = dark() ? 'bv-dark' : '';
+    if (line.className !== d) line.className = d;
+  }
+  pill.addEventListener('click', function (e) {
+    e.stopPropagation(); // a tap outside closes some logs
+    (find(set.log) || find(set.from)).click();
+    var log = find(set.show);
+    if (log) log.scrollIntoView();
+  });
+
+  function start() {
+    place();
+    var due = 0; // at most once per frame, for apps that redraw all the time
+    function soon() { if (!due) due = requestAnimationFrame(function () { due = 0; place(); }); }
+    new MutationObserver(soon).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['lang', 'class', 'title', 'data-theme'] });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<!-- </bedside-version> -->
   
   <!-- IBM Plex Sans & IBM Plex Sans Thai Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6619,6 +6688,11 @@ Object.assign(TRANSLATIONS.th, {
 
 // --- Changelog (newest first; one entry per day; the header badge reads changelogData[0].version) ---
 const changelogData = [{
+  version: "v2.12.2",
+  date: "December 24, 2026",
+  features: ["The version number is now at the bottom of the page, as on the MED Library home page. Tap it to open this update log."],
+  bugs: []
+}, {
   version: "v2.12.1",
   date: "December 23, 2026",
   features: ["The app no longer loads React, Tailwind and Babel from other websites. They are now inside the page, so it opens when those sites are blocked or down, opens faster, and works offline from the saved copy. No clinical content changed."],
@@ -6651,6 +6725,10 @@ const changelogData = [{
 }];
 // Thai changelog, keyed by version (same order and count of lines as changelogData)
 const CHANGELOG_TH = {
+  "v2.12.2": {
+    features: ["เลขเวอร์ชันย้ายไปอยู่ด้านล่างของหน้า เหมือนหน้าแรกของ MED Library แตะเพื่อเปิดประวัติการอัปเดตนี้"],
+    bugs: []
+  },
   "v2.12.0": {
     features: ["คู่มือสูตรยาแสดงการ์ดยาในแต่ละสูตร ตามรูปแบบของรายการยา: สูตรแรกและสูตรทางเลือก PEP และ PrEP แสดงยาที่ระบุไว้ในข้อความของสูตร (รูปยา กลุ่มยา ป้าย อย. ไทยและบัญชียาหลัก ขนาดยามาตรฐาน) แตะการ์ดเพื่อเปิดรายละเอียดของยา", "คู่มือเปิดเป็นภาษาอังกฤษ สลับเป็นภาษาไทยด้วยปุ่มภาษา (จำค่าที่เลือกไว้)", "ชื่อยาเป็นภาษาอังกฤษในโหมดไทย: การ์ดยา แถวรายการ ตาราง หัวหน้ารายละเอียด หน้าเปรียบเทียบ เอกสารผู้ป่วย และข้อความปฏิกิริยาระหว่างยา ไม่แสดงชื่อยาทับศัพท์ภาษาไทยอีกต่อไป และคำว่า calcium, zinc, magnesium, aluminium, sulfa, steroid, vitamins, hormone และ insulin ในประโยคภาษาไทยเขียนเป็นภาษาอังกฤษด้วย", "ลักษณะเม็ดยาตรวจกับฉลากจริงแล้ว: ยา 18 ตัว (Biktarvy, Triumeq, Truvada, Descovy, Dovato, Tivicay, Viread, Vemlidy, Epivir, Emtriva, Ziagen, Retrovir, Edurant, Prezista, Reyataz, Kaletra, Norvir, Isentress) แสดงรูปร่าง สี และตัวอักษรบนเม็ดจากเอกสารกำกับยาของสหรัฐฯ พร้อมลิงก์แหล่งข้อมูล ส่วน TLD, Taffic, TEE, efavirenz, nevirapine และ cabotegravir ยังไม่มีฉลากที่ตรวจสอบ จึงแสดง N/A แทนรูปเม็ดยา และตัดขนาดเม็ดที่ไม่มีฉลากระบุออก ขนาดยาและการกินกับอาหารของยา 14 ตัวตรวจกับฉลากเดียวกัน และ Descovy แก้เป็นกินพร้อมอาหารหรือไม่ก็ได้ ตามฉลาก (เดิมระบุว่าพร้อมอาหาร)", "ผลข้างเคียงของยา 16 ตัวตรวจทีละข้อความกับฉลากสหรัฐฯ เดียวกัน ข้อความที่ตรวจแล้วอยู่ใต้ลิงก์แหล่งข้อมูล ส่วนที่เหลือแสดงภายใต้หัวข้อ ยังไม่ได้ตรวจสอบกับเอกสารอ้างอิง และแก้ให้ตรงกับฉลากหลายข้อ เช่น คลื่นไส้จาก lamivudine พบบ่อย (ไม่ใช่พบน้อย) ตัดข้อความ ทนต่อยาได้ดีมาก และ ผลข้างเคียงต่ำ ที่ไม่มีในฉลากแล้วใส่รายการตามฉลากแทน อธิบาย creatinine ที่สูงขึ้นจาก dolutegravir และ bictegravir ตามฉลาก ของ lopinavir/ritonavir แสดงเบาหวานและน้ำตาลสูงแทนภาวะดื้อ insulin และตัดชื่อเล่นของ atazanavir ส่วนน้ำหนักขึ้นของ Descovy และ TAF การรับรสผิดปกติของ ritonavir และอาการจากการฉีด cabotegravir ไม่มีข้อความในฉลากที่ตรวจ จึงยังไม่ได้ตรวจสอบ", "ปฏิกิริยาระหว่างยาของ Ziagen, Biktarvy, Emtriva, Epivir และ Vocabria ตรวจกับฉลากด้วยวิธีเดียวกัน และแก้ไข: Biktarvy กับยาลดกรด (ก่อน 2 ชม. หรือหลัง 6 ชม. ไม่ใช่กินตอนท้องว่าง) Biktarvy กับ dofetilide (ห้ามใช้ร่วมกัน) Epivir (ตัดข้อความปฏิกิริยาน้อยมาก ใส่ข้อความเรื่อง sorbitol และระบบ organic cation แทน) และ cabotegravir (ยากันชักและ rifamycin ที่ห้ามใช้ร่วม เวลากินยาลดกรด) ส่วนแอลกอฮอล์กับ abacavir และ emtricitabine กับ lamivudine ไม่มีในฉลากจึงยังไม่ได้ตรวจสอบ ข้อความเรื่องไตของ cabotegravir อ้างอิงฉลาก Vocabria ส่วนบทบาทในแนวทางของไทยยืนยันไม่ได้ จึงแสดง N/A การ์ดยากลุ่ม statin เขียนใหม่ตามฉลากของ darunavir, atazanavir, lopinavir และ ritonavir (ห้ามใช้ simvastatin และ lovastatin จำกัดขนาด atorvastatin และ rosuvastatin เท่าที่ฉลากระบุ รวมถึง pitavastatin และ pravastatin) และตัดข้อความที่ไม่มีแหล่งอ้างอิงว่าระดับ statin สูงขึ้น 20-30 เท่า ส่วนหัวข้อ เมื่อไรหยุด ของวัณโรคแสดงระยะเวลารักษา 6, 9 หรือ 12 เดือน ตามตารางที่ 5.3 ของแนวทางไทย ส่วนการป้องกันวัณโรคกลับเป็นซ้ำยังไม่มีแหล่งที่ตรวจแล้ว จึงยังเป็น N/A", "คำอธิบายและบรรทัด CD4 ของโรคติดเชื้อฉวยโอกาสแต่ละโรคในคู่มือ OI ตรวจกับหน้าของแนวทางไทยแล้ว และมีบรรทัดแหล่งข้อมูล ข้อความที่ไม่มีในแนวทางถูกตัดออก (เช่น ลักษณะ fundus ของ CMV retinitis ภาพถ่ายรังสีของ PCP ความเสี่ยงวัณโรคที่สูงขึ้นเมื่อ CD4 < 200 และข้อความเรื่องพื้นที่ระบาดของ talaromycosis) คำอธิบายใหม่ตามข้อความในแนวทาง และวัณโรคแสดงการตรวจวินิจฉัยตามแนวทาง", "ป้าย GPO และตัวกรอง GPO ใช้รายการผลิตภัณฑ์ อภ. ลงวันที่ 18 ธ.ค. 2568 และทะเบียน อย. เป็นหลัก ยาที่เพิ่มเป็นผลิตภัณฑ์ GPO ได้แก่ TAF/FTC/DTG (Tedavir) TAF/FTC (Taf-Em) TAF (Teno-AF) และ darunavir (Darutab) และแก้ชื่อผลิตภัณฑ์ให้ตรงกับรายการ (Dalavir สำหรับ TLD, Dolugrase สำหรับ dolutegravir, Tenevir สำหรับ TDF, Lamivir สำหรับ lamivudine) ส่วน TDF/FTC/EFV ชนิด Teevir และ emtricitabine ไม่มีรายการ GPO ในทั้งสองแหล่งจึงเอาป้ายออก และ nevirapine มีเฉพาะชนิดน้ำแขวนตะกอน บล็อกการขึ้นทะเบียนของยาแต่ละตัวแสดงผลิตภัณฑ์ GPO", "ค้นชื่อการค้าทุกชื่อในทะเบียน อย. ชื่อที่ทะเบียนถูกยกเลิกทั้งหมด 13 ชื่อมีเครื่องหมาย † (Telura, Atripla, Viread, Epivir, Ziagen, Retrovir, Stocrin, Viramune, Reyataz, Kaletra, Norvir, Isentress และ Isentress HD) และยาที่มีชื่อเหล่านี้จะปรากฏในตัวกรอง Past ของประเทศไทยด้วย ชื่อที่ไม่พบในทะเบียน 9 ชื่อมีเครื่องหมาย ⊘ (Taffic, Spegra, Lucisod, HepBest, Pharcovir, Emtriva, Abamune, Sustiva, Ritomune) และ Key อธิบายเครื่องหมายทั้งสอง สถานะ อย. ของยา 5 ตัวเปลี่ยนเป็น current เพราะพบทะเบียน GPO ที่ยังใช้อยู่ ได้แก่ TAF/FTC/DTG (Tedavir) TDF (Tenevir) zidovudine (Antivir) nevirapine (Neravir สถานะรอตรวจสอบในทะเบียน) และ ritonavir (Rinavir) จึงไม่แสดงเป็น Past หรือไม่พบอีก ส่วน Isentress (raltegravir) และ emtricitabine คงเดิม เพราะ raltegravir มีแต่ทะเบียนที่ยกเลิก และ emtricitabine ไม่มีทะเบียนแบบยาเดี่ยว", "บนการ์ดยา ชื่อยาอยู่บนสุด ตามด้วยบรรทัดกลุ่มยา แล้วจึงเป็นป้ายความถี่การให้ยาและรูปทรงเม็ดยา ชื่อการค้าสะกดตามทะเบียน อย. และเรียงตาม Current ก่อน แล้ว Past (†) และ Never (⊘) ตามลำดับ และตัดคำว่า (GPO) ท้ายชื่อออกเพราะมีป้าย GPO แสดงอยู่แล้ว ชื่อที่ยังใช้อยู่ไฮไลต์ ส่วนชื่อ Past และ Never เป็นสีเทา บรรทัดชื่อการค้าแสดงแยกตามประเทศที่เลือกในตัวกรอง (ทั้ง 5 ประเทศถ้าไม่ได้เลือก: TH, US, UK, EU, JP) ตามข้อมูลทะเบียนของประเทศนั้น และหน้ารายละเอียดยาแสดงครบทั้ง 5 ประเทศเสมอ ชื่อการค้าของสหรัฐฯ สหราชอาณาจักร และสหภาพยุโรปตรวจเมื่อ 24 พ.ย. 2569 กับ openFDA รายชื่อยาของ EMA และ emc (Sustiva Viramune และ Atripla เป็น past ในสหรัฐฯ Stocrin Sustiva และ Atripla เป็น past ในสหภาพยุโรป Descovy เปลี่ยนชื่อในสหราชอาณาจักร ส่วน Kaletra และ Reyataz ไม่มีใน emc ทำให้ lopinavir/ritonavir ของสหราชอาณาจักรเป็น N/A) ชื่อการค้าของญี่ปุ่นใช้ชื่อภาษาญี่ปุ่นจาก KEGG DRUG (รายการผลิตภัณฑ์ JAPIC) เช่น Ziagen คือ ザイアジェン Viramune คือ ビラミューン Norvir คือ ノービア Prezista คือ プリジスタ Isentress คือ アイセントレス และ Vocabria คือ ボカブリア ส่วน efavirenz emtricitabine atazanavir และ Apretude ไม่มีผลิตภัณฑ์ในญี่ปุ่นตามแหล่งนี้ จึงยังเป็น N/A ป้ายประเทศ (TH, US, UK, EU, JP) รวมเข้ากับแถวชื่อการค้าแล้ว แต่ละแถวขึ้นต้นด้วยป้ายประเทศที่เปลี่ยนสีตามสถานะ การ์ดจึงแสดงแถวชื่อการค้าเฉพาะประเทศที่เลือกและมีหรือเคยมีทะเบียน ส่วนประเทศอื่นเป็นป้ายในแถวเดียวเหมือนคู่มือยาพ่น และป้าย NLEM กับป้าย GPO อยู่ด้วยกันท้ายบรรทัดของประเทศไทย ตัวกรองมีสีตามความหมาย แต่ละปุ่มเป็นสีอ่อนตามสิ่งที่กรอง (สีประเทศ สถานะทะเบียน เขียว/เหลือง/เทา GPO ม่วง NLEM ฟ้า กลุ่มยาตามสีบนการ์ด Anti-HBV น้ำเงิน ตั้งครรภ์ ชมพู วัณโรค เหลือง) และเข้มเมื่อเปิดใช้ เพิ่มปุ่มหัวใจบริจาค (ป๊อปอัปคิวอาร์พร้อมเพย์) ข้างปุ่มภาษา ในคู่มือการติดตาม ตารางเวลาตรวจทางห้องปฏิบัติการแต่ละครั้งที่นัดย้ายมาอยู่บนสุดและเปิดไว้เป็นค่าเริ่มต้น แท็บสูตรแรกในคู่มือสูตรยาเริ่มด้วยตาราง เริ่มยาต้านเอชไอวีสูตรใด (สูตรสามตัว TDF หรือ TAF + 3TC หรือ FTC + DTG พร้อมสูตรทางเลือก ABC/AZT และ EFV/RPV สูตรสองตัว DTG + 3TC และเงื่อนไขสามข้อ และยาที่ควรเริ่มหลังใช้ PrEP แล้วติดเชื้อ) จากนั้นมีตัวช่วยเลือก สูตรสามตัวหรือสองตัว: ตอบว่าหาสูตรสามตัวที่เหมาะสมได้หรือไม่ HBsAg HIV VL ก่อนรักษาและ CD4 และการดื้อ 3TC แล้วแนะนำสูตรสามตัว หรือสูตรสองตัว DTG + 3TC เฉพาะเมื่อหาสูตรสามตัวไม่ได้และเข้าเกณฑ์ตารางที่ 2.5 ครบทั้งสามข้อ เรียงปุ่มคู่มือใหม่: วางแผนรายผู้ป่วยก่อน ตามด้วย วินิจฉัย สูตรยา ติดตาม OI ปฏิกิริยา ไต PrEP และ PEP (บนโทรศัพท์ 3 แถว แถวละ 3 ปุ่ม) วางแผนรายผู้ป่วยมีตัวอย่างผู้ป่วยสมมติ 6 ราย แตะครั้งเดียวกรอกแบบฟอร์มให้ ได้แก่ วินิจฉัยใหม่ CD4 ต่ำ รับยาคงที่ 3 ปี ล้มเหลวจาก TDF/3TC/EFV ไวรัสตับอักเสบบีร่วมกับไตเสื่อม ตั้งครรภ์วินิจฉัยใหม่ และ VL ต่ำๆ ที่ 10 เดือน วางแผนรายผู้ป่วยให้แนวทางเปลี่ยนสูตรจากแนวทางเมื่อ HIV VL สูงกว่า 1,000 copies/mL: เลือกสูตรที่ล้มเหลวแล้วแสดงสูตรที่ควรเปลี่ยนไปตามผล genotype เพิ่มวางแผนรายผู้ป่วย (ปุ่มสุดท้าย) รับอายุ วันเริ่มยา CD4 และ HIV VL ล่าสุด creatinine clearance ผลไวรัสตับอักเสบ และปัจจัยเสี่ยงบางข้อ แล้วเขียนแผนจากกฎที่มีอยู่ในแอป (สูตรแรก การดำเนินการตาม VL การติดตาม CD4 และยาป้องกันโรคติดเชื้อฉวยโอกาส การปรับยาตามไต ไวรัสตับอักเสบบี การตั้งครรภ์ และการตรวจที่ถึงกำหนดในนัดถัดไปจากตารางเวลาตรวจ) พร้อมหน้าอ้างอิงในแต่ละบรรทัดและรายการข้อมูลที่ยังไม่มี (N/A) ไม่มีการบันทึกหรือส่งข้อมูล เมื่อมีปุ่มคู่มือ 9 ปุ่ม แถบจะเป็น 3 แถว แถวละ 3 ปุ่มบนโทรศัพท์ หัวเรื่องของหน้าเหลือเพียง HIV Guide (ทั้งภาษาอังกฤษและไทย) บล็อก PEP และ PrEP ในคู่มือสูตรยาย่อเหลือสรุปสั้นๆ (PEP: เวลาเริ่มและสูตรแนะนำ PrEP: รูปแบบ daily และ on-demand) พร้อมปุ่มเปิดคู่มือ PEP หรือคู่มือ PrEP ฉบับเต็ม ปุ่มคู่มือถูกรวมเป็นแท็บเดียว (คู่มือ) พับเก็บได้ด้วยลูกศร แตะเพื่อแสดงหรือซ่อน และแอปจำค่าที่เลือกไว้ เข้าครั้งแรกบนจอกว้างจะเปิด บนโทรศัพท์จะปิด เพิ่มคู่มือ PEP (ปุ่มสุดท้าย) รวมการป้องกันหลังสัมผัสไว้ในที่เดียว ได้แก่ oPEP และ nPEP การปฐมพยาบาลและการตัดสินใจตามแหล่งสัมผัส (แผนภูมิ 6.1) สูตรยา (ตาราง 6.8) ตารางการตรวจ (ตาราง 6.7) การติดตาม ผู้ที่ควรได้ nPEP (ตาราง 6.10) และความเสี่ยงต่อครั้ง (ตาราง 6.9) พร้อมหน้าอ้างอิงทุกบล็อก เนื่องจากตอนนี้มีปุ่มคู่มือ 8 ปุ่ม แถบจึงแสดง 2 แถวบนโทรศัพท์ ตรวจบล็อก PEP ในคู่มือสูตรยากับแนวทางเอชไอวีไทย (หน้า 219-226) แล้ว: สูตรยา เวลา และการตรวจตรงกับแนวทาง แก้ช่วงหน้าอ้างอิง และเพิ่มข้อกำหนด 4 ข้อที่แนวทางระบุ (ใครควรได้ nPEP ความเสี่ยงใหม่ระหว่าง PEP ไม่ใช้ RPV เมื่อแหล่งสัมผัสสงสัยดื้อ NNRTI และการใช้ถุงยางงดบริจาคเลือด อวัยวะ และอสุจิระหว่าง PEP) บล็อก PrEP ในคู่มือสูตรยาใช้แนวทาง PrEP ปี 2568 แทนแนวทางเอชไอวี 2564/2565 แล้ว: เพิ่ม TAF/FTC ควบคู่ TDF/FTC ออกฤทธิ์ป้องกันประมาณ 2 ชั่วโมงหลังรับประทาน 2 เม็ด (ตัดการรอ 7 วันเดิมออก) การหยุดยาคือ 2 วันหรือ 7 วันหลังเพศสัมพันธ์ครั้งสุดท้าย และ on-demand ใช้ได้ทุกเพศ (2:1:1 และ 2:7) พร้อมเพิ่มการ์ด TAF/FTC และ cabotegravir เพิ่มคู่มือ PrEP (ปุ่มสุดท้าย) ตามแนวทางการจัดบริการ PrEP ประเทศไทย ปี 2568 ได้แก่ ผู้ที่ควรได้รับ PrEP การเริ่มและการตรวจเอชไอวี ตารางการตรวจทางห้องปฏิบัติการ ชนิดรับประทาน TDF/FTC และ TAF/FTC แบบ daily 2:1:1 และ 2:7 และกรณีลืมยา ชนิดฉีด CAB-LA เลนาคาพาเวียร์ และห่วงสอดช่องคลอด (ยังไม่มีในไทย) และสิ่งที่เปลี่ยนจากฉบับ 2564 พร้อมหน้าอ้างอิงทุกบล็อก ส่วนบทการให้การปรึกษา รูปแบบการจัดบริการ และการติดตามประเมินผลยังไม่ได้ลงและแสดงเป็น N/A คู่มือการติดตามมีตารางเวลาตรวจทางห้องปฏิบัติการแต่ละครั้งที่นัด (เริ่มต้น 6 12 18 และ 24 เดือน) จัดแต่ละการตรวจในแนวทางลงตามความถี่ที่ระบุ ติ๊กเมื่อกำหนดตรวจ ข้อความสั้นเมื่อตรวจเฉพาะบางกลุ่ม และขีดเมื่อแนวทางไม่ได้ระบุ คู่มือการวินิจฉัยเพิ่มเรื่องผู้ที่ควรตรวจและการให้การปรึกษา (หน้า 25-28) และการตรวจทางห้องปฏิบัติการ (p24 และ NAT ชุดตรวจรุ่นต่างๆ เหตุผลที่ใช้ 3 ชุดตรวจ การเลือกชุดตรวจ และสาเหตุของผลปลอม หน้า 29-32) เอาปุ่มเปรียบเทียบออกจากแถบคู่มือ เพราะปุ่มเปรียบเทียบปรากฏอยู่แล้วเมื่อเลือกยา เพิ่มคู่มือการวินิจฉัย (ปุ่มแรก ก่อนคู่มือสูตรยา) แสดงแนวทางการตรวจสำหรับผู้ใหญ่และเด็กอายุ 24 เดือนขึ้นไป (แผนภูมิ 1.3 และ 1.4 ขั้นตอน A1 A2 A3 และตารางสรุปผล) หญิงตั้งครรภ์ การตรวจซ้ำ และเด็กอายุต่ำกว่า 24 เดือน จากหน้า 33-43 ของแนวทางไทย โดยแผนภูมิเต็มของเด็กอายุต่ำกว่า 24 เดือน (แผนภูมิ 1.5) ไม่ได้ลงไว้และแสดงเป็น N/A และบรรทัดใต้ชื่อแอปเหลือเพียง แนวทางการตรวจวินิจฉัย รักษา และป้องกันการติดเชื้อเอชไอวี ประเทศไทย ปี 2564/2565 เพราะแอปครอบคลุมทะเบียนยา 5 ประเทศ และแต่ละกล่องแสดงแหล่งข้อมูลอยู่แล้ว และป้ายตัวกรองสถานะเปลี่ยนเป็น สถานะทะเบียนยา เพราะใช้กับประเทศที่เลือกไว้ด้านบน", "ผลข้างเคียงของ efavirenz และ nevirapine ตรวจกับฉลากสหรัฐฯ ของยาสามัญแล้ว (efavirenz ตรงกับฉลากทุกข้อ nevirapine เรียงผื่นซึ่งพบบ่อยที่สุดไว้ก่อน ตามด้วยคำเตือนกรอบดำเรื่องตับและผิวหนัง ส่วน ไข้ คลื่นไส้ ยังไม่ได้ตรวจสอบ) ผลข้างเคียงของ cabotegravir ตรวจกับฉลาก Cabenuva และ Apretude ซึ่งระบุอัตราปฏิกิริยาบริเวณที่ฉีด (83% และ 82%) และไข้ ขนาดยา cabotegravir สำหรับ PrEP เดิมไม่ถูกต้อง (ฉีดเริ่มต้น 2 ครั้งห่างกัน 1 เดือน ไม่ใช่ 1 ครั้ง) จึงแก้ตามฉลาก Apretude และ Cabenuva และตัดข้อความการกินพร้อมอาหารของยากินเพราะไม่มีฉลากยืนยัน ส่วน efavirenz ร่วมกับ rifampicin ฉลากสหรัฐฯ ให้ 800 มก. ถ้าน้ำหนัก 50 กก. ขึ้นไป แนวทางไทยให้ 400-600 มก. และแอปใช้ตามแนวทางไทย", "ป้ายบนการ์ดยาตรวจกับแนวทางไทยแล้ว ป้าย แนะนำในหญิงตั้งครรภ์ แสดงเฉพาะยาในสูตรที่แนวทางแนะนำ คือ (TDF หรือ TAF) + (3TC หรือ FTC) + DTG (ตารางที่ 4.2) ส่วน AZT, DRV, ATV, RTV และ RAL เคยติดป้ายโดยไม่มีแหล่งอ้างอิงจึงเอาออก และเพิ่ม TAF, Descovy และ Taffic ป้าย Anti-HBV และ TB ตรวจแล้ว (ตารางที่ 2.20 และ 5.9) และคำอธิบายสัญลักษณ์ระบุหน้าที่มา ส่วนป้ายความคงทนต่อการดื้อยาสูง ตัวกรอง ตัวเลือกเรียง และบรรทัดในหน้าเปรียบเทียบไม่มีแหล่งอ้างอิงจากแนวทางหรือฉลาก จึงนำออก"],
     bugs: []
