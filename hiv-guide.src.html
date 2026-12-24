@@ -9546,16 +9546,16 @@ const DonateButton = ({ isTh = false, className = '' }) => {
                   )}
                 </div>
 
-                <div className={(searchOpen ? 'hidden ' : 'flex ') + 'sm:flex gap-2 md:gap-3 h-full shrink-0 min-w-0'}>
+                <div className={(searchOpen ? 'hidden ' : 'flex ') + 'sm:flex gap-2 max-[359px]:gap-1 md:gap-3 h-full shrink-0 min-w-0'}>
                   {/* Sort Selector */}
-                  <div className="relative w-32 sm:w-44 md:w-48 h-full shrink-0">
+                  <div className="relative w-32 max-[359px]:w-[88px] sm:w-44 md:w-48 h-full shrink-0">
                     <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
                       <SortIcon className="w-3.5 h-3.5" />
                     </div>
                     <select
                       value={sortOrder}
                       onChange={(e) => setSortOrder(e.target.value)}
-                      className="w-full h-full pl-8 pr-6 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#151f32] text-slate-700 dark:text-slate-200 text-[11px] md:text-xs font-bold appearance-none cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full h-full pl-8 pr-6 max-[359px]:pr-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#151f32] text-slate-700 dark:text-slate-200 text-[11px] md:text-xs font-bold appearance-none cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <option value="nameAsc">{t.sortNameAsc}</option>
                       <option value="nameDesc">{t.sortNameDesc}</option>
