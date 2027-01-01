@@ -12073,5 +12073,65 @@ const DonateButton = ({ isTh = false, className = '' }) => {
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(<App />);
   </script>
+<!-- <bedside-tint> -->
+<style id="bedside-tint" data-app="hiv-guide">
+@media screen{
+header.mb-3{background:linear-gradient(135deg,color-mix(in srgb,#4d7c0f 100%,#000),color-mix(in srgb,#4d7c0f 88%,#000))!important;border:0!important;border-radius:20px!important;box-sizing:border-box}
+.bv-dark header.mb-3{background:linear-gradient(135deg,color-mix(in srgb,#4d7c0f 76%,#000),color-mix(in srgb,#4d7c0f 64%,#000))!important}
+header.mb-3{padding:14px!important}
+header.mb-3 .mast-top{flex-wrap:wrap}
+header.mb-3 h1{min-width:0;overflow-wrap:break-word}
+header.mb-3 h1>span[class*="bg-"],header.mb-3 h1>.tag{flex:none}
+header.mb-3 h1{display:flex!important;align-items:center;gap:10px}
+header.mb-3 h1::before{content:"";flex:none;width:40px;height:40px;border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%234d7c0f'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%2011.22C11%209.997%2010%209%2010%208a2%202%200%200%201%204%200c0%201-.998%202.002-2.01%203.22'%2F%3E%3Cpath%20d%3D'm12%2018%202.57-3.5'%2F%3E%3Cpath%20d%3D'M6.243%209.016a7%207%200%200%201%2011.507-.009'%2F%3E%3Cpath%20d%3D'M9.35%2014.53%2012%2011.22'%2F%3E%3Cpath%20d%3D'M9.35%2014.53C7.728%2012.246%206%2010.221%206%207a6%205%200%200%201%2012%200c-.005%203.22-1.778%205.235-3.43%207.5l3.557%204.527a1%201%200%200%201-.203%201.43l-1.894%201.36a1%201%200%200%201-1.384-.215L12%2018l-2.679%203.593a1%201%200%200%201-1.39.213l-1.865-1.353a1%201%200%200%201-.203-1.422z'%2F%3E%3C%2Fsvg%3E") center/26px no-repeat}
+header.mb-3 h1>svg,header.mb-3 h1>img{display:none}
+div.absolute.top-0.right-0{z-index:5}
+div.absolute.top-0.right-0:not(.absolute):not(.topctl){position:relative}
+header.mb-3{margin-top:-40px!important;padding-top:54px!important}
+div.absolute.top-0.right-0{margin-top:8px!important;padding-right:10px!important}
+@media (min-width:768px){header.mb-3{margin-top:0!important;padding-top:14px!important}div.absolute.top-0.right-0{margin-top:12px!important;padding-right:12px!important}}
+.bt-bare header.mb-3{margin-top:-28px!important;padding-top:14px!important}
+@media (min-width:768px){.bt-bare header.mb-3{margin-top:0!important}}
+header.mb-3 *{-webkit-text-fill-color:currentColor!important}
+[data-bt="on"]{color:#fff!important}
+[data-bt="dark"]{color:#334155!important}
+[data-bt="light"]{color:#e2e8f0!important}
+}
+</style>
+<script id="bedside-tint-paint">(function paint(head, over) {
+  var dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), queued = 0;
+  if (window.top !== window) document.documentElement.classList.add('bt-lib');
+  function rgb(c) { dot.clearRect(0, 0, 1, 1); dot.fillStyle = c; dot.fillRect(0, 0, 1, 1); return dot.getImageData(0, 0, 1, 1).data; }
+  function light(c) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
+  function walk(e, under) {
+    if (e instanceof SVGElement && !(e instanceof SVGSVGElement)) return;
+    var st = getComputedStyle(e), c = e.matches(head) ? null : rgb(st.backgroundColor), want = '';
+    if (c && c[3] > 128) under = light(c);
+    else if (c && st.backgroundImage.indexOf('gradient') >= 0) under = 1;
+    if (under === null) want = 'on';
+    else {
+      var ink = light(rgb(st.color));
+      if ((Math.max(ink, under) + 0.05) / (Math.min(ink, under) + 0.05) < 3) want = under > 0.35 ? 'dark' : 'light';
+    }
+    // a mark that is already there stays unless what is under it changed
+    if (want ? e.getAttribute('data-bt') !== want : e.getAttribute('data-bt') === 'on') want ? e.setAttribute('data-bt', want) : e.removeAttribute('data-bt');
+    if (!(e instanceof SVGElement)) [].forEach.call(e.children, function (k) { walk(k, under); });
+  }
+  function run() {
+    queued = 0;
+    // no room is kept above the title when none of the buttons up there is showing (inside the library they are in the top bar)
+    if (over) document.documentElement.classList.toggle('bt-bare', ![].some.call(document.querySelectorAll(over), function (o) {
+      return [].some.call(o.querySelectorAll('button,a'), function (b) { return b.getClientRects().length; });
+    }));
+    [].forEach.call(document.querySelectorAll(head), function (h) { walk(h, null); });
+  }
+  function later() { if (!queued) queued = setTimeout(run, 60); }
+  new MutationObserver(function (list) {
+    if (list.some(function (m) { return m.attributeName !== 'data-bt' && m.target !== document.documentElement; }) || list.some(function (m) { return m.attributeName === 'data-theme'; })) { later(); setTimeout(run, 450); } // again when colours have finished changing
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { setTimeout(run, 450); });
+  run(); setTimeout(run, 500);
+})("header.mb-3", "div.absolute.top-0.right-0")</script>
+<!-- </bedside-tint> -->
 </body>
 </html>
